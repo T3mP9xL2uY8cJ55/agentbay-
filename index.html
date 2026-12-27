@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgentBay — We List Agents, Not Property</title>
+<meta name="description" content="Find the right real estate professional in Dubai.">
+<style>
+:root{--n:#061a35;--n2:#0b2b50;--g:#f4c34f;--w:#fff;--m:#b9c8db}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--n);color:white;font:15px/1.45 Arial,sans-serif}
+.wrap{width:min(1440px,calc(100% - 32px));margin:auto}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;font:inherit}
+.top{position:sticky;top:0;z-index:10;background:#04142b;border-bottom:1px solid #244365}
+.nav{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-size:23px;font-weight:900;letter-spacing:1px}
+.brand b{color:var(--g)}
+.tag{font-size:10px;display:block;letter-spacing:0}
+.links{display:flex;gap:22px;font-size:13px;font-weight:bold}
+.links a:hover{color:var(--g)}
+.btn{display:inline-block;padding:11px 16px;border:1px solid #70849b;border-radius:8px;background:transparent;color:white;font-weight:bold;font-size:13px}
+.gold{background:var(--g);color:#071a34;border-color:var(--g)}
+.menu{display:none}
+.ad{padding:20px 0;background:linear-gradient(100deg,#03152cdd,#092b50dd),url('https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1800&q=80') center/cover;border-bottom:2px solid var(--g)}
+.adrow{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.ad small,.eyebrow{color:var(--g);font-weight:900;letter-spacing:1.4px}
+.ad h2{margin:4px 0;font-size:clamp(22px,3vw,34px)}
+.ad p{margin:0;color:#e0e9f4;font-size:13px}
+.adlabel{padding:14px 18px;border:1px dashed #fff;border-radius:7px;font-weight:900;letter-spacing:1px}
+.hero{padding:42px 0;background:linear-gradient(90deg,#031329ed,#041c3c99),url('https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=2000&q=85') center/cover}
+.heroGrid{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center}
+.hero h1{font-size:clamp(42px,5.5vw,76px);line-height:.99;letter-spacing:-2px;margin:12px 0}
+.hero h1 span{color:var(--g)}
+.hero p{max-width:520px;font-size:17px}
+.proof{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;font-weight:bold}
+.ai{background:white;color:#10213b;padding:20px;border-radius:16px;box-shadow:0 15px 50px #0006;height:520px;max-height:70vh;display:flex;flex-direction:column;overflow:hidden}
+.ai h2{margin:0;font-size:21px}
+.ai small{color:#60748b}
+.bot{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-shrink:0}
+.robot{width:42px;height:42px;border-radius:50%;background:#0b315e;color:white;display:grid;place-items:center;font-size:22px}
+.demo{font-size:10px;background:#e9f1ff;color:#1255a3;padding:4px 6px;border-radius:5px}
+.bubble{padding:12px;background:#f0f6ff;border:1px solid #cbdcf4;border-radius:10px;color:#163a6b;font-size:13px;flex-shrink:0}
+.intent{display:flex;gap:7px;margin:10px 0;flex-shrink:0}
+.intent button{flex:1;border:1px solid #cbdcf4;background:#f7faff;color:#1255a3;border-radius:22px;padding:9px;font-size:12px}
+.intent .active{background:#0b315e;color:white}
+.chat{display:flex;gap:8px;flex-shrink:0}
+.chat input{min-width:0;flex:1;padding:12px;border:1px solid #cbd8e9;border-radius:8px}
+.chat button{background:var(--g);border:0;border-radius:50%;width:42px;font-size:16px}
+.note{display:none}
+.response{font-size:12px;color:#163a6b;margin-top:10px;line-height:1.5;overflow-y:auto;flex:1;min-height:0;padding-right:6px;scrollbar-width:thin;scrollbar-color:#cbdcf4 transparent}
+.response::-webkit-scrollbar{width:6px}
+.response::-webkit-scrollbar-thumb{background:#cbdcf4;border-radius:3px}
+.step{margin:6px 0;padding:8px 10px;background:#f7faff;border-left:3px solid #1255a3;border-radius:4px;font-size:12px}
+.step.tool{border-left-color:var(--g);background:#fff9e6}
+.step.result{border-left-color:#0a7;background:#eefaf3}
+.agent-match{margin:8px 0;padding:10px;background:#f0f6ff;border-radius:8px;border:1px solid #cbdcf4}
+.agent-match strong{display:block;margin-bottom:2px}
+.agent-match button{margin-top:0;padding:6px 12px;font-size:11px;background:#0b315e;color:white;border:0;border-radius:6px}
+.section{padding:24px 0}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.head h2{margin:0;font-size:22px}
+.head p{margin:4px 0 0;color:var(--m);font-size:12px}
+.goldtxt{color:var(--g)}
+.arrows{display:flex;gap:8px}
+.arrow{width:36px;height:36px;border:1px solid #8296ad;border-radius:50%;background:#0b2b50;color:white;font-size:21px}
+.track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 44px)/5);gap:11px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-color:var(--g) #102b4b;padding:2px 2px 12px}
+.agent{scroll-snap-align:start;min-width:0;border:1px solid #6c829c;background:#092447;border-radius:11px;overflow:hidden}
+.photo{height:285px;width:100%;object-fit:contain;object-position:center center;display:block;background:#102b4b}
+.agentbody{padding:11px}
+.badge{display:inline-block;font-size:10px;background:#1262a7;padding:3px 6px;border-radius:4px;font-weight:bold}
+.agent h3{font-size:14px;margin:7px 0 2px}
+.role,.agency,.meta{font-size:11px;color:#c4d2e2;margin-top:5px}
+.stats{border-top:1px solid #254565;margin-top:9px;padding-top:8px;font-size:10px;display:flex;justify-content:space-between}
+.profile{width:100%;margin-top:10px;border:1px solid var(--g);border-radius:8px;background:transparent;color:white;padding:9px;font-weight:bold;font-size:11px}
+.hint{color:var(--m);font-size:11px}
+.feed{background:#071d39;border-top:1px solid #2c4b6b}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.post{background:white;color:#13243c;border-radius:12px;overflow:hidden}
+.posthead{display:flex;gap:8px;align-items:center;padding:10px}
+.avatar{width:34px;height:34px;border-radius:50%;object-fit:cover}
+.posthead strong{font-size:12px;display:block}
+.posthead small{font-size:10px;color:#66758a}
+.postimg{width:100%;height:170px;object-fit:cover;display:block}
+.copy{padding:10px;font-size:12px;min-height:92px}
+.tags{color:#1255a3;font-size:11px;margin-top:6px}
+.actions{display:flex;flex-wrap:wrap;justify-content:space-around;border-top:1px solid #e1e7ee;padding:8px 3px}
+.actions button{border:0;background:transparent;color:#25405f;font-size:11px;padding:4px}
+.actions button.active{color:#d72e54}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.panel{border:1px solid #2c4b6b;border-radius:12px;padding:22px;background:linear-gradient(140deg,#0a2b50,#071a33)}
+.panel p,.panel li{color:#c4d2e2;font-size:13px}
+.footer{padding:26px 0;color:var(--m);font-size:12px}
+.footrow{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.footer a{color:var(--g)}
+.socials{display:flex;align-items:center;gap:10px}
+.socials a{display:inline-grid;place-items:center;width:26px;height:26px;border:1px solid #70849b;border-radius:50%;font-weight:bold;font-size:14px}
+.modalbg{display:none;position:fixed;inset:0;background:#000a;z-index:30;align-items:center;justify-content:center;padding:16px}
+.modalbg.open{display:flex}
+.modal{background:white;color:#13243c;border-radius:14px;padding:24px;max-width:480px;width:100%}
+.modal p{font-size:14px;color:#52657d}
+.langselect{padding:9px 10px;border:1px solid #70849b;border-radius:8px;background:#092447;color:#fff;font-weight:bold;margin-right:6px}
+.areaLine{font-size:10px;color:#c4d2e2;margin-top:5px;line-height:1.4}.choose{width:100%;margin-top:8px;border:0;border-radius:7px;background:var(--g);color:#071a34;padding:9px;font-weight:900;font-size:11px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.formgrid label{font-size:12px;font-weight:bold;color:#29415d;display:block}.formgrid input,.formgrid select,.formgrid textarea{width:100%;margin-top:4px;padding:10px;border:1px solid #cbd8e9;border-radius:7px;font:inherit;color:#13243c}.formgrid .wide{grid-column:1/-1}.formgrid button{padding:11px;border:0;border-radius:8px;background:#0b315e;color:white;font-weight:bold}.langhint{font-size:11px;color:#60748b;margin-top:5px}
+@media(max-width:520px){.formgrid{grid-template-columns:1fr}.formgrid .wide{grid-column:auto}}
+.toast{display:none;position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:white;color:#10213b;padding:12px 18px;border-radius:9px;z-index:40;box-shadow:0 5px 20px #0005;font-size:13px}
+.toast.show{display:block}
+@media(max-width:1050px){.track{grid-auto-columns:calc((100% - 33px)/4)}.grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.wrap{width:calc(100% - 24px)}.links{display:none;position:absolute;top:64px;left:0;right:0;background:#04142b;padding:16px;flex-direction:column}.links.open{display:flex}.menu{display:inline-block;background:transparent;border:1px solid #70849b;color:white;padding:8px;border-radius:7px}.nav{min-height:64px}.heroGrid{grid-template-columns:1fr}.hero{padding:32px 0}.hero h1{font-size:clamp(42px,11vw,62px)}.ai{padding:17px;height:480px;max-height:65vh}.track{grid-auto-columns:72%;gap:12px}.photo{height:310px;object-position:center center}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.postimg{height:145px}.copy{font-size:11px;min-height:110px}.twocol{grid-template-columns:1fr}.adrow{gap:10px}.adlabel{font-size:10px;padding:10px;text-align:center}.ad p{font-size:11px}.proof{gap:9px}.proof span{font-size:11px}}
+@media(max-width:420px){.track{grid-auto-columns:84%}.photo{height:330px;object-position:center center}.grid{grid-template-columns:1fr}.postimg{height:205px}.copy{min-height:auto}.brand{font-size:20px}.head h2{font-size:19px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap nav">
+    <a class="brand" href="#home">▲ AGENT<b>BAY</b><span class="tag">We List Agents. Not Property.</span></a>
+    <nav class="links" id="links">
+      <a href="#home">Home</a>
+      <a href="#agents">Find an Agent</a>
+      <a href="#developers">Developers</a>
+      <a href="#about">About Us</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div>
+      <select class="langselect" id="languageSelect" aria-label="Choose language"><option value="en">English</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="ur">اردو</option><option value="ru">Русский</option></select>
+      <button class="btn gold" id="signup">♙ Agent Sign Up</button>
+      <button class="menu" id="menu">☰</button>
+    </div>
+  </div>
+</header>
+
+<section class="ad" id="developers">
+  <div class="wrap adrow">
+    <div>
+      <small>DEVELOPER ADVERTISING</small>
+      <h2>Your Project. One Prominent Place.</h2>
+      <p>Reach people looking for their next home or investment in Dubai.</p>
+    </div>
+    <div class="adlabel">FOR DEVELOPER ADVERT</div>
+  </div>
+</section>
+
+<main id="home">
+  <section class="hero">
+    <div class="wrap heroGrid">
+      <div>
+        <div class="eyebrow">DUBAI'S REAL ESTATE AGENT PLATFORM</div>
+        <h1>We List Agents.<br><span>Not Property.</span></h1>
+        <p>Find the right real estate professional for your next home, investment or rental in Dubai.</p>
+        <div class="proof">
+          <span>✓ Agent Discovery</span>
+          <span>♧ Direct Contact</span>
+          <span>⌖ Wide Coverage</span>
+          <span>⊘ No Property Listings</span>
+        </div>
+      </div>
+
+      <div class="ai">
+        <div class="bot">
+          <div class="robot">✦</div>
+          <div>
+            <h2>AgentBay AI <span class="demo" id="aiBadge">AGENT MODE</span></h2>
+            <small>Your real estate agent assistant · Gemini-powered search</small>
+          </div>
+        </div>
+        <div class="bubble" id="bubble">Hi! I'm your AgentBay AI assistant, powered by Gemini. Describe what you need and I'll help find matching profiles.</div>
+        <div class="intent" id="intent">
+          <button class="active" data-intent="buy">Buy</button>
+          <button data-intent="rent">Rent</button>
+          <button data-intent="off-plan">Off-plan</button>
+        </div>
+        <div class="chat">
+          <input id="query" placeholder="Area, language, budget or what you need…">
+          <button id="send">➜</button>
+        </div>
+        <div class="response" id="response"></div>
+        <div class="note" id="aiNote" style="display:none"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="agents">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <h2>♙ Featured Agents <span class="goldtxt">(15)</span></h2>
+          <p>Cards rotate automatically. Swipe to explore, or choose an agent directly.</p>
+        </div>
+        <div class="arrows">
+          <button class="arrow" id="prev" aria-label="Previous agents">‹</button>
+          <button class="arrow" id="next" aria-label="Next agents">›</button>
+        </div>
+      </div>
+      <div class="track" id="track"></div>
+      <p class="hint">← Swipe or scroll to explore agents. Select “Choose This Agent” to request that agent. →</p>
+    </div>
+  </section>
+
+  <section class="section feed" id="posts">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <h2>▣ Latest Posts from Agents</h2>
+          <p>A mix of real estate insights, lifestyle moments, personal growth and agent achievements.</p>
+        </div>
+        <button class="btn" id="allposts">View All Posts →</button>
+      </div>
+      <div class="grid" id="feed"></div>
+    </div>
+  </section>
+
+  <section class="section" id="about">
+    <div class="wrap twocol">
+      <div class="panel">
+        <h3>Looking for an agent?</h3>
+        <p>Browse profiles without creating a customer account. Use the AI demo to describe your needs or explore the agent cards.</p>
+        <a class="btn gold" href="#agents">Browse Agent Profiles →</a>
+      </div>
+      <div class="panel">
+        <h3>Are you a real estate agent?</h3>
+        <p>Create an agent profile with your languages, primary area and secondary coverage. Agent profile submissions are currently a prototype feature. Live registration requires a database and verification workflow.</p>
+        <ul>
+          <li>Multilingual agent profiles</li>
+          <li>Primary and secondary area specialisations</li>
+          <li>AI-powered matching and customer selection</li>
+        </ul>
+        <button class="btn gold" id="openAgentForm">Create Agent Profile →</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer" id="contact">
+  <div class="wrap footrow">
+    <div><strong>AGENT<span class="goldtxt">BAY</span></strong><br>We List Agents. Not Property.</div>
+    <div>Dubai, UAE · Agent discovery platform</div>
+    <div><a href="https://forms.gle/mEFxG6hDmwwMYA7x7" target="_blank" rel="noopener">Agent waiting list</a> · <a href="#developers">Developer advertising</a></div>
+    <div class="socials" aria-label="AgentBay social media">
+      <span>Follow AgentBay:</span>
+      <a href="#" aria-label="Instagram" title="Instagram">◎</a>
+      <a href="#" aria-label="TikTok" title="TikTok">♪</a>
+      <a href="#" aria-label="Facebook" title="Facebook">f</a>
+      <a href="#" aria-label="YouTube" title="YouTube">▶</a>
+    </div>
+    <div>© <span id="year"></span> AgentBay</div>
+  </div>
+</footer>
+
+<div class="modalbg" id="modal">
+  <div class="modal">
+    <h2>Join AgentBay's agent waiting list</h2>
+    <p>Agent registration and document upload are not live yet. Use the current interest form to register your interest.</p>
+    <a class="btn gold" href="https://forms.gle/mEFxG6hDmwwMYA7x7" target="_blank" rel="noopener">Open Agent Waiting List ↗</a>
+    <button class="btn" id="close" style="color:#173c68">Close</button>
+  </div>
+</div>
+
+<div class="modalbg" id="profileModal">
+  <div class="modal">
+    <h2 id="profileName">Agent Profile</h2>
+    <p id="profileRole">Demo profile</p>
+    <p id="profileLanguages"></p><p id="profileAreas"></p><p id="profileSpecialties"></p>
+    <p id="profileContact">Illustrative demo profile. Live contact details require agent verification and backend connection.</p>
+    <button class="btn gold" id="profileChoose">Choose This Agent</button>
+    <button class="btn" id="closeProfile" style="color:#173c68">Close</button>
+  </div>
+</div>
+
+<div class="modalbg" id="agentFormModal">
+  <div class="modal" style="max-width:680px;max-height:90vh;overflow:auto">
+    <h2>Create your AgentBay profile</h2>
+    <p>Complete your professional profile so the AI can match customers to your expertise. Demo submissions are shown on this page only.</p>
+    <form id="agentForm" class="formgrid">
+      <label>Full name<input name="name" required placeholder="Your full name"></label>
+      <label>Job title<input name="role" required placeholder="Property Consultant"></label>
+      <label>Agency<input name="agency" required placeholder="Your agency"></label>
+      <label>Years of experience<input name="experience" type="number" min="0" max="60" value="1"></label>
+      <label class="wide">Languages spoken (select all that apply)
+        <select name="languages" multiple required size="5"><option>English</option><option>Arabic</option><option>Hindi</option><option>Urdu</option><option>Russian</option></select>
+      </label>
+      <label>Primary working area<input name="primaryArea" required placeholder="e.g. Dubai Marina"></label>
+      <label>Secondary working areas<input name="secondaryAreas" placeholder="e.g. JBR, JLT, Palm Jumeirah"></label>
+      <label class="wide">Property specialisations
+        <select name="specialties" multiple size="3"><option value="buy">Buying / Sales</option><option value="rent">Rentals</option><option value="off-plan">Off-plan</option></select>
+      </label>
+      <label class="wide">Professional biography<textarea name="bio" rows="2" placeholder="Describe your experience and expertise"></textarea></label>
+      <label>Email<input name="email" type="email" placeholder="name@example.com"></label>
+      <label>Phone / WhatsApp<input name="phone" type="tel" placeholder="+971..."></label>
+      <div class="wide"><button type="submit">Save Demo Profile</button><button type="button" class="btn" id="closeAgentForm" style="margin-left:6px;color:#173c68">Cancel</button><div class="langhint">Gemini interprets the search request. Matching currently uses the sample profiles bundled with this prototype; connect a live agent database before launch.</div></div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ========== AGENT DATA (structured for tool use) ==========
+// primaryAreas = strongest expertise | secondaryAreas = also covered
+const agents = [
+  { id: "sarah-01", name: "Sarah Al Mansoori", role: "Property Consultant", agency: "Dubai Properties", languages: ["English","Arabic","Hindi","Russian"], specialties: ["buy","off-plan"], primaryAreas: ["Business Bay"], secondaryAreas: ["Downtown","Dubai Marina"], photo: "photo-1580489944761-15a19d654956", pos: "43%" },
+  { id: "ahmed-02", name: "Ahmed Raza", role: "Senior Real Estate Agent", agency: "Damac Properties", languages: ["English","Arabic","Urdu","Russian"], specialties: ["buy","off-plan"], primaryAreas: ["Business Bay"], secondaryAreas: ["Jumeirah","Palm Jumeirah"], photo: "photo-1500648767791-00dcc994a43e", pos: "42%" },
+  { id: "maria-03", name: "Maria Lopez", role: "Property Consultant", agency: "Emaar Properties", languages: ["English","Spanish","Arabic"], specialties: ["buy","rent"], primaryAreas: ["Downtown"], secondaryAreas: ["Dubai Marina","Palm Jumeirah"], photo: "photo-1534528741775-53994a69daeb", pos: "40%" },
+  { id: "david-04", name: "David Okoye", role: "Real Estate Specialist", agency: "Betterhomes Dubai", languages: ["English","Igbo","Yoruba"], specialties: ["buy","rent"], primaryAreas: ["Business Bay"], secondaryAreas: ["JLT","Dubai Hills"], photo: "photo-1506794778202-cad84cf45f1d", pos: "43%" },
+  { id: "aisha-05", name: "Aisha Al Fahad", role: "Property Consultant", agency: "Betterhomes", languages: ["Arabic","English","Urdu","Hindi"], specialties: ["buy","rent","off-plan"], primaryAreas: ["Business Bay"], secondaryAreas: ["Jumeirah","Arabian Ranches"], photo: "photo-1531123897727-8f129e1688ce", pos: "40%" },
+  { id: "james-06", name: "James Wilson", role: "Real Estate Agent", agency: "Valorem Real Estate", languages: ["English","Arabic","French"], specialties: ["buy","off-plan"], primaryAreas: ["Downtown"], secondaryAreas: ["DIFC","Business Bay"], photo: "photo-1507003211169-0a1dd7228f2d", pos: "43%" },
+  { id: "tanya-07", name: "Tanya Grant", role: "Property Consultant", agency: "Fäm Properties", languages: ["English","French","Swahili"], specialties: ["buy","rent"], primaryAreas: ["Dubai Creek"], secondaryAreas: ["Business Bay","Jumeirah"], photo: "photo-1544005313-94ddf0286df2", pos: "41%" },
+  { id: "omar-08", name: "Omar Al Nuaimi", role: "Senior Real Estate Agent", agency: "Luxury Homes Dubai", languages: ["English","Arabic","French"], specialties: ["buy","off-plan"], primaryAreas: ["Palm Jumeirah"], secondaryAreas: ["Emirates Hills","Dubai Hills"], photo: "photo-1506794778202-cad84cf45f1d", pos: "42%" },
+  { id: "robert-09", name: "Robert Evans", role: "Real Estate Consultant", agency: "Union Square Realty", languages: ["English","Arabic","Spanish"], specialties: ["buy","rent"], primaryAreas: ["Downtown"], secondaryAreas: ["Business Bay","JLT"], photo: "photo-1500648767791-00dcc994a43e", pos: "42%" },
+  { id: "hassan-10", name: "Hassan Al Balushi", role: "Sales Agent", agency: "Oasis Properties", languages: ["English","Arabic","Hindi"], specialties: ["buy","off-plan"], primaryAreas: ["Dubai Marina"], secondaryAreas: ["JBR","Business Bay"], photo: "photo-1507003211169-0a1dd7228f2d", pos: "43%" },
+  { id: "priya-11", name: "Priya Sharma", role: "Property Advisor", agency: "Cityscape Realty", languages: ["English","Hindi","Urdu"], specialties: ["buy","rent"], primaryAreas: ["JLT"], secondaryAreas: ["Business Bay","Dubai Silicon Oasis"], photo: "photo-1534528741775-53994a69daeb", pos: "40%" },
+  { id: "noah-12", name: "Noah Williams", role: "Real Estate Consultant", agency: "Urban Key Dubai", languages: ["English","French"], specialties: ["buy","rent"], primaryAreas: ["Downtown"], secondaryAreas: ["DIFC","Business Bay"], photo: "photo-1500648767791-00dcc994a43e", pos: "42%" },
+  { id: "fatima-13", name: "Fatima Rahman", role: "Rental Specialist", agency: "Dubai Homes", languages: ["Arabic","English","Bengali"], specialties: ["rent"], primaryAreas: ["Business Bay"], secondaryAreas: ["JLT","Dubai Marina"], photo: "photo-1531123897727-8f129e1688ce", pos: "40%" },
+  { id: "daniel-14", name: "Daniel Kim", role: "Property Advisor", agency: "Prime District", languages: ["English","Korean"], specialties: ["buy","off-plan"], primaryAreas: ["Downtown"], secondaryAreas: ["Business Bay","Dubai Hills"], photo: "photo-1506794778202-cad84cf45f1d", pos: "43%" },
+  { id: "layla-15", name: "Layla Hassan", role: "Real Estate Agent", agency: "Harbour Estates", languages: ["Arabic","English"], specialties: ["buy","rent"], primaryAreas: ["Palm Jumeirah"], secondaryAreas: ["Jumeirah","Dubai Marina"], photo: "photo-1544005313-94ddf0286df2", pos: "41%" }
+];
+agents.forEach(a => { a.areas = [...a.primaryAreas, ...a.secondaryAreas]; });
+
+// Keep original people array format for the cards (compatibility)
+const people = agents.map(a => [a.name, a.role, a.agency, a.languages.join(" · "), a.photo, a.pos]);
+
+const posts = [
+  ["Sarah Al Mansoori","2 hours ago · Lifestyle","photo-1517836357463-d25dfeac3438","Let me go to the gym to be healthy because health is wealth. Taking care of ourselves matters, in work and in life.","#HealthIsWealth #AgentLife"],
+  ["Ahmed Raza","4 hours ago · Personal Growth","photo-1512820790803-83ca734da794","I'm excited to share my new book on life coaching, personal growth and building confidence. Keep learning and investing in yourself.","#PersonalGrowth #LifelongLearning"],
+  ["Maria Lopez","6 hours ago · Palm Jumeirah","photo-1600607687920-4e2a09cf159d","Compare community access, service charges and your long-term plans before choosing a home.","#PalmJumeirah #Lifestyle"],
+  ["David Okoye","8 hours ago · Community & Personal Life","photo-1529390079861-591de354faf5","A little encouragement can go a long way. I believe in checking in on people, sharing what I've learned, and making time to support others whenever I can.","#Community #SmallActsMatter"],
+  ["Aisha Al Fahad","10 hours ago · Jumeirah","photo-1600566753086-00f18fb6b3ea","Think about your routine, transport, schools and the space you need when comparing homes.","#Jumeirah #DubaiHomes"],
+  ["James Wilson","12 hours ago · Boxing & Fitness","photo-1549719386-74dfcbf7dbed","A good boxing session is a great way to build discipline, sharpen focus, and release stress. Progress comes from showing up and putting in the work.","#Boxing #Discipline #Fitness"],
+  ["Tanya Grant","Yesterday · Dubai Creek","photo-1600607687920-4e2a09cf159d","Buyer checklist: understand the payment schedule, fees, handover timeline and financing options.","#DubaiCreek #PropertyTips"],
+  ["Omar Al Nuaimi","Yesterday · Weekend Lifestyle","photo-1500530855697-b586d89ba3ee","Taking a little time to enjoy the outdoors, recharge, and appreciate the simple things in life. Work is important, but so is making time to live.","#WeekendLifestyle #WorkLifeBalance"]
+];
+
+const url = (id,w=600) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
+const portraitUrl = (id,w=500) => `https://images.unsplash.com/${id}?auto=format&w=${w}&q=85`;
+
+// ========== TOOLS ==========
+function searchAgentsTool({ intent, location, languages, budget }) {
+  // Returns { primary: [...], secondary: [...] }
+  const loc = location ? location.toLowerCase() : null;
+
+  function scoreAgent(a, isPrimary) {
+    let score = 0;
+    const reasons = [];
+
+    if (loc) {
+      if (isPrimary) {
+        score += 6;
+        reasons.push(`Primary area: ${location}`);
+      } else {
+        score += 2;
+        reasons.push(`Also covers: ${location}`);
+      }
+    }
+
+    if (languages && languages.length) {
+      const matchedLangs = languages.filter(l => a.languages.map(x => x.toLowerCase()).includes(l.toLowerCase()));
+      if (matchedLangs.length) {
+        score += matchedLangs.length * 3;
+        reasons.push(`Speaks ${matchedLangs.join(" + ")}`);
+      }
+    }
+
+    if (intent && a.specialties.includes(intent)) {
+      score += 2;
+      reasons.push(`Specializes in ${intent}`);
+    }
+
+    return { ...a, score, reasons, matchType: isPrimary ? "primary" : "secondary" };
+  }
+
+  const primary = [];
+  const secondary = [];
+
+  agents.forEach(agent => {
+    const matchesIntent = !intent || agent.specialties.includes(intent);
+    const matchesLanguage = !languages || languages.length === 0 || languages.some(l => agent.languages.map(x => x.toLowerCase()).includes(l.toLowerCase()));
+    if (!matchesIntent || !matchesLanguage) return;
+
+    if (loc) {
+      const inPrimary = agent.primaryAreas.some(ar => ar.toLowerCase().includes(loc) || loc.includes(ar.toLowerCase()));
+      const inSecondary = agent.secondaryAreas.some(ar => ar.toLowerCase().includes(loc) || loc.includes(ar.toLowerCase()));
+      if (inPrimary) primary.push(scoreAgent(agent, true));
+      else if (inSecondary) secondary.push(scoreAgent(agent, false));
+    } else {
+      primary.push(scoreAgent(agent, true));
+    }
+  });
+
+  primary.sort((a,b) => b.score - a.score);
+  secondary.sort((a,b) => b.score - a.score);
+
+  return { primary: primary.slice(0, 6), secondary: secondary.slice(0, 6) };
+}
+
+function draftContactMessage(agent, userNeed) {
+  return `Hi ${agent.name.split(" ")[0]},\n\nI found you on AgentBay. I'm looking for help with: ${userNeed}.\n\nWould you be available for a quick chat?\n\nThank you.`;
+}
+
+// ========== AGENT LOGIC ==========
+function extractFilters(query, intent) {
+  const q = query.toLowerCase();
+  const filters = { intent };
+
+  // Expanded locations
+  const locationMap = {
+    "business bay": "Business Bay",
+    "downtown": "Downtown",
+    "marina": "Dubai Marina",
+    "dubai marina": "Dubai Marina",
+    "jumeirah": "Jumeirah",
+    "palm": "Palm Jumeirah",
+    "palm jumeirah": "Palm Jumeirah",
+    "jlt": "JLT",
+    "difc": "DIFC",
+    "creek": "Dubai Creek",
+    "dubai creek": "Dubai Creek",
+    "hills": "Dubai Hills",
+    "dubai hills": "Dubai Hills",
+    "arabian ranches": "Arabian Ranches",
+    "silicon oasis": "Dubai Silicon Oasis",
+    "jbr": "JBR",
+    "emirates hills": "Emirates Hills",
+    "jebel ali": "Jebel Ali"
+  };
+
+  for (const [key, value] of Object.entries(locationMap)) {
+    if (q.includes(key)) {
+      filters.location = value;
+      break;
+    }
+  }
+
+  // Languages
+  const langs = [];
+  const langList = ["arabic", "english", "hindi", "urdu", "french", "spanish", "korean", "bengali", "swahili", "igbo", "yoruba", "russian"];
+  langList.forEach(l => {
+    if (q.includes(l)) langs.push(l.charAt(0).toUpperCase() + l.slice(1));
+  });
+  if (langs.length) filters.languages = langs;
+
+  // Budget
+  const budgetMatch = q.match(/(\d[\d,]*)\s*(k|000)?/);
+  if (budgetMatch) {
+    let num = parseInt(budgetMatch[1].replace(/,/g, ""));
+    if (budgetMatch[2] === "k") num *= 1000;
+    filters.budget = num;
+  }
+
+  return filters;
+}
+
+function showStep(html, type = "") {
+  const div = document.createElement("div");
+  div.className = "step" + (type ? " " + type : "");
+  div.innerHTML = html;
+  document.getElementById("response").appendChild(div);
+}
+
+function formatFilters(filters) {
+  const parts = [];
+  if (filters.intent) parts.push(`Intent: <b>${filters.intent}</b>`);
+  if (filters.location) parts.push(`Location: <b>${filters.location}</b>`);
+  if (filters.languages) parts.push(`Languages: <b>${filters.languages.join(", ")}</b>`);
+  if (filters.budget) parts.push(`Budget: <b>AED ${filters.budget.toLocaleString()}</b>`);
+  return parts.join(" · ") || "No specific filters detected";
+}
+
+function escapeAgentBayText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[ch]));
+}
+
+async function runAgent(userQuery, intent) {
+  const out = document.getElementById("response");
+  const badge = document.getElementById("aiBadge");
+  const sendBtn = document.getElementById("send");
+
+  out.innerHTML = "";
+  sendBtn.disabled = true;
+  badge.textContent = "GEMINI THINKING";
+
+  showStep(`<strong>1. Request received</strong><br>You selected <b>${escapeAgentBayText(intent)}</b>.`);
+
+  try {
+    showStep(`<strong>2. Asking Google Gemini to understand your requirements</strong><br>Extracting location, language, budget and property intent…`, "tool");
+
+    const aiResponse = await fetch("/.netlify/functions/agentbay-ai", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: userQuery, selectedIntent: intent })
+    });
+
+    const result = await aiResponse.json().catch(() => ({}));
+    if (!aiResponse.ok) {
+      throw new Error(result.error || `AI service returned HTTP ${aiResponse.status}`);
+    }
+    if (!result.filters) {
+      throw new Error("The AI service returned an unexpected response.");
+    }
+
+    const filters = {
+      intent: ["buy", "rent", "off-plan"].includes(result.filters.intent) ? result.filters.intent : intent,
+      location: typeof result.filters.location === "string" ? result.filters.location : "",
+      languages: Array.isArray(result.filters.languages) ? result.filters.languages : [],
+      budget: Number.isFinite(Number(result.filters.budget)) ? Number(result.filters.budget) : null
+    };
+
+    const understood = document.createElement("div");
+    understood.className = "step";
+    const understoodTitle = document.createElement("strong");
+    understoodTitle.textContent = "Gemini understood your request";
+    const understoodText = document.createElement("div");
+    understoodText.style.marginTop = "5px";
+    understoodText.textContent = result.assistant_message || "I have identified your search requirements.";
+    understood.append(understoodTitle, understoodText);
+    out.appendChild(understood);
+
+    showStep(`<strong>3. Search criteria</strong><br>${formatFilters(filters)}`);
+
+    showStep(`<strong>4. Searching AgentBay profiles</strong><br>Matching the criteria against the profiles currently available to this prototype…`, "tool");
+    const { primary, secondary } = searchAgentsTool(filters);
+
+    if (primary.length === 0 && secondary.length === 0) {
+      showStep(`<strong>5. No matching demo profiles found</strong><br>Try a broader location or remove a language requirement. These results currently use the sample profiles included in this prototype, not a live verified-agent database.`, "result");
+    } else {
+      function renderCard(agent, i) {
+        const reasons = agent.reasons && agent.reasons.length
+          ? `<div style="margin-top:6px;padding:5px 8px;background:#eef4ff;border-radius:5px;font-size:11px;color:#1255a3">✓ ${agent.reasons.map(escapeAgentBayText).join(" · ")}</div>`
+          : "";
+        const card = document.createElement("div");
+        card.className = "agent-match";
+        card.innerHTML = `
+          <strong style="font-size:14px">${i}. ${escapeAgentBayText(agent.name)}</strong>
+          <div style="margin-top:2px;color:#3a4f6a">${escapeAgentBayText(agent.role)} · ${escapeAgentBayText(agent.agency)}</div>
+          <div style="margin-top:4px;font-size:12px">
+            Languages: ${agent.languages.map(escapeAgentBayText).join(", ")}<br>
+            Primary: ${agent.primaryAreas.map(escapeAgentBayText).join(", ")} · Also: ${agent.secondaryAreas.map(escapeAgentBayText).join(", ")}
+          </div>
+          ${reasons}
+          <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
+            <button data-contact="${escapeAgentBayText(agent.id)}">Draft contact message</button>
+            <button data-profile="${escapeAgentBayText(agent.name)}" style="background:#1255a3">View profile</button>
+            <button data-choose="${escapeAgentBayText(agent.id)}" style="background:#a87500">Choose agent</button>
+          </div>
+        `;
+        out.appendChild(card);
+      }
+
+      if (primary.length) {
+        showStep(`<strong>5. Primary-area matches</strong><br>Found <b>${primary.length}</b> matching sample profile${primary.length > 1 ? "s" : ""}.`, "result");
+        primary.forEach((agent, i) => renderCard(agent, i + 1));
+      }
+      if (secondary.length) {
+        const moreBtn = document.createElement("button");
+        moreBtn.textContent = `Show more options (${secondary.length} agents who also cover this area)`;
+        moreBtn.style.cssText = "margin:10px 0;padding:10px 14px;width:100%;background:#f0f6ff;border:1px dashed #1255a3;color:#1255a3;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer";
+        moreBtn.onclick = () => {
+          moreBtn.remove();
+          showStep(`<strong>Additional area matches</strong><br>These sample agents also cover the requested area.`, "result");
+          secondary.forEach((agent, i) => renderCard(agent, primary.length + i + 1));
+        };
+        out.appendChild(moreBtn);
+      }
+    }
+
+    showStep(`<strong>Next step</strong><br>Choose a profile to view it or prepare a contact message. No message is sent automatically.`);
+    badge.textContent = "GEMINI AI CONNECTED";
+  } catch (error) {
+    showStep(`<strong>AI connection problem</strong><br>${escapeAgentBayText(error.message)}<br><br>Check that the Netlify Function has been deployed and the GEMINI_API_KEY environment variable is set.`, "result");
+    badge.textContent = "AI CONNECTION ERROR";
+  } finally {
+    sendBtn.disabled = false;
+    document.getElementById("query").value = "";
+  }
+}
+
+function delay(ms) {
+  return new Promise(r => setTimeout(r, ms));
+}
+
+// ========== UI WIRING ==========
+const track = document.getElementById("track");
+agents.forEach((p, i) => {
+  const el = document.createElement("article");
+  el.className = "agent";
+  el.innerHTML = `
+    <img class="photo" loading="lazy" style="object-position:center ${p.pos}" src="${portraitUrl(p.photo,500)}" alt="Illustrative portrait">
+    <div class="agentbody">
+      <span class="badge">DEMO PROFILE</span>
+      <h3>${p.name}</h3>
+      <div class="role">${p.role}</div>
+      <div class="agency">${p.agency}</div>
+      <div class="meta">♙ ${p.languages.join(" · ")}</div>
+      <div class="meta">⌖ Dubai, UAE</div>
+      <div class="areaLine"><b>Primary:</b> ${p.primaryAreas.join(", ")}<br><b>Secondary:</b> ${p.secondaryAreas.join(", ")}</div>
+      <div class="stats">
+        <span>♡ ${(i*137+267).toLocaleString()}</span>
+        <span>◌ ${i*17+52}</span>
+        <span>▣ Save</span>
+      </div>
+      <button class="profile" data-profile="${p.name}">View Profile →</button><button class="choose" data-choose="${p.id}">Choose This Agent</button>
+    </div>`;
+  track.appendChild(el);
+});
+
+const feed = document.getElementById("feed");
+posts.forEach((p, i) => {
+  const el = document.createElement("article");
+  el.className = "post";
+  el.innerHTML = `
+    <div class="posthead">
+      <img class="avatar" src="${portraitUrl(agents[i].photo,100)}" alt="">
+      <div><strong>${p[0]} <span style="color:#1473d1">●</span></strong><small>${p[1]} · demo post</small></div>
+    </div>
+    <img class="postimg" loading="lazy" src="${url(p[2],700)}" alt="Illustrative real estate photo">
+    <div class="copy">${p[3]}<div class="tags">${p[4]}</div></div>
+    <div class="actions">
+      <button data-act="like">♡ ${(i*46+221)}</button>
+      <button data-act="comment">◯ Comment</button>
+      <button data-act="repost">↗ Repost</button>
+      <button data-act="save">▣ Save</button>
+      <button data-act="share">⇧ Share</button>
+      <button data-act="download">↓ Download</button>
+    </div>`;
+  feed.appendChild(el);
+});
+
+function toast(s) {
+  const t = document.getElementById("toast");
+  t.textContent = s;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+document.getElementById("prev").onclick = () => {
+  stopFeedRotation();
+  track.scrollBy({ left: -track.clientWidth * 0.8, behavior: "smooth" });
+};
+document.getElementById("next").onclick = () => {
+  stopFeedRotation();
+  track.scrollBy({ left: track.clientWidth * 0.8, behavior: "smooth" });
+};
+
+// Simple rotating feed (auto-advance). Client can stop it anytime.
+let feedTimer = null;
+function startFeedRotation() {
+  stopFeedRotation();
+  feedTimer = setInterval(() => {
+    const maxScroll = track.scrollWidth - track.clientWidth;
+    if (track.scrollLeft >= maxScroll - 10) {
+      track.scrollTo({ left: 0, behavior: "smooth" });
+    } else {
+      track.scrollBy({ left: track.clientWidth * 0.55, behavior: "smooth" });
+    }
+  }, 4500);
+}
+function stopFeedRotation() {
+  if (feedTimer) { clearInterval(feedTimer); feedTimer = null; }
+}
+// Pause rotation when user interacts with the track
+track.addEventListener("pointerdown", stopFeedRotation);
+track.addEventListener("wheel", stopFeedRotation, { passive: true });
+startFeedRotation();
+document.getElementById("menu").onclick = () => document.getElementById("links").classList.toggle("open");
+document.querySelectorAll("#links a").forEach(a => a.onclick = () => document.getElementById("links").classList.remove("open"));
+document.getElementById("signup").onclick = () => document.getElementById("modal").classList.add("open");
+document.getElementById("close").onclick = () => document.getElementById("modal").classList.remove("open");
+document.getElementById("closeProfile").onclick = () => document.getElementById("profileModal").classList.remove("open");
+document.getElementById("modal").onclick = e => { if (e.target.id === "modal") e.currentTarget.classList.remove("open"); };
+document.getElementById("profileModal").onclick = e => { if (e.target.id === "profileModal") e.currentTarget.classList.remove("open"); };
+document.getElementById("year").textContent = new Date().getFullYear();
+
+let intent = "buy";
+document.querySelectorAll("[data-intent]").forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll("[data-intent]").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    intent = b.dataset.intent;
+  };
+});
+
+document.getElementById("send").onclick = () => {
+  const q = document.getElementById("query");
+  const v = q.value.trim();
+  if (!v) {
+    document.getElementById("response").innerHTML = `
+      <div class="step">
+        <strong>Please describe what you need</strong><br>
+        Examples that work well:<br>
+        • “Arabic-speaking agent in Business Bay”<br>
+        • “Rental specialist who speaks English and Arabic”<br>
+        • “Off-plan expert in Palm Jumeirah”
+      </div>`;
+    return;
+  }
+  document.getElementById("bubble").textContent = `You selected ${intent}. Running agent workflow for: “${v}”`;
+  runAgent(v, intent);
+};
+
+document.getElementById("query").onkeydown = e => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    document.getElementById("send").click();
+  }
+};
+
+// Contact approval (human-in-the-loop)
+document.addEventListener("click", e => {
+  const btn = e.target.closest("[data-contact]");
+  if (btn) {
+    const agent = agents.find(a => a.id === btn.dataset.contact);
+    if (!agent) return;
+
+    const approved = confirm(
+      `Human Approval Required\n\n` +
+      `Agent: ${agent.name}\n` +
+      `Role: ${agent.role} at ${agent.agency}\n\n` +
+      `Do you want me to draft a contact message for this agent?\n\n` +
+      `(Nothing will be sent automatically. You stay in control.)`
+    );
+
+    if (approved) {
+      const userNeed = document.getElementById("bubble").textContent.includes("“")
+        ? document.getElementById("bubble").textContent.split("“")[1]?.split("”")[0] || "property search"
+        : "property search";
+      const msg = draftContactMessage(agent, userNeed);
+      showStep(
+        `<strong>✓ Message drafted (after your approval)</strong><br>
+         <div style="margin-top:6px;padding:10px;background:#f7faff;border-radius:6px;font-size:12px;white-space:pre-wrap">${msg}</div>
+         <div style="margin-top:6px;font-size:11px;color:#60748b">You can copy this message and send it yourself. The agent never contacts anyone automatically.</div>`,
+        "result"
+      );
+      toast("Message drafted after your approval. Nothing was sent.");
+    } else {
+      showStep(`<strong>Contact request cancelled</strong><br>You declined. No message was created.`, "result");
+      toast("Cancelled by you — nothing was drafted.");
+    }
+    return;
+  }
+
+  const prof = e.target.closest("[data-profile]");
+  if (prof) {
+    const p = agents.find(x => x.name === prof.dataset.profile);
+    document.getElementById("profileName").textContent = p ? p.name : "Agent Profile";
+    document.getElementById("profileRole").textContent = p ? `${p.role} · ${p.agency} · ${p.experience || "Demo"} years experience` : "Demo profile";
+    document.getElementById("profileLanguages").textContent = p ? `Languages: ${p.languages.join(", ")}` : "";
+    document.getElementById("profileAreas").textContent = p ? `Primary: ${p.primaryAreas.join(", ")} | Secondary: ${p.secondaryAreas.join(", ")}` : "";
+    document.getElementById("profileSpecialties").textContent = p ? `Specialisations: ${p.specialties.join(", ")}` : "";
+    window.currentProfileAgent = p || null;
+    document.getElementById("profileModal").classList.add("open");
+    return;
+  }
+
+  const actBtn = e.target.closest("[data-act]");
+  if (!actBtn) return;
+  const a = actBtn.dataset.act;
+  if (a === "like") {
+    actBtn.classList.toggle("active");
+    actBtn.textContent = (actBtn.classList.contains("active") ? "♥ " : "♡ ") + (Number(actBtn.textContent.match(/\d+/)?.[0] || 0) + (actBtn.classList.contains("active") ? 1 : -1));
+    toast("Demo only: likes are not saved on a server.");
+  } else if (a === "comment") {
+    const c = prompt("Write a demo comment (not published):");
+    if (c) toast("Comment preview only. Publishing requires a connected backend.");
+  } else if (a === "share") {
+    if (navigator.share) {
+      navigator.share({ title: "AgentBay", text: "Discover agents on AgentBay", url: location.href }).catch(() => {});
+    } else {
+      navigator.clipboard.writeText(location.href).then(() => toast("Page link copied.")).catch(() => toast("Copy the page URL to share AgentBay."));
+    }
+  } else if (a === "download") {
+    const im = actBtn.closest(".post").querySelector(".postimg");
+    const l = document.createElement("a");
+    l.href = im.src;
+    l.download = "agentbay-demo-image.jpg";
+    l.target = "_blank";
+    l.rel = "noopener";
+    l.click();
+    toast("Illustrative image only.");
+  } else {
+    toast(a === "save" ? "Demo save only; not persistent yet." : "Demo repost only; backend integration is required.");
+  }
+});
+
+document.getElementById("allposts").onclick = () => toast("These are illustrative demo posts. Live agent posts need backend integration.");
+
+// Agent profile registration and customer selection (front-end demonstration).
+document.getElementById("signup").onclick = () => document.getElementById("agentFormModal").classList.add("open");
+document.getElementById("openAgentForm").onclick = () => document.getElementById("agentFormModal").classList.add("open");
+document.getElementById("closeAgentForm").onclick = () => document.getElementById("agentFormModal").classList.remove("open");
+document.getElementById("agentFormModal").onclick = e => { if (e.target.id === "agentFormModal") e.currentTarget.classList.remove("open"); };
+document.getElementById("agentForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = new FormData(e.currentTarget);
+  const langs = [...e.currentTarget.elements.languages.selectedOptions].map(o => o.value);
+  const specialties = [...e.currentTarget.elements.specialties.selectedOptions].map(o => o.value);
+  const secondary = String(f.get("secondaryAreas") || "").split(",").map(x => x.trim()).filter(Boolean);
+  const agent = { id:"agent-"+Date.now(), name:String(f.get("name")).trim(), role:String(f.get("role")).trim(), agency:String(f.get("agency")).trim(), experience:Number(f.get("experience")||0), languages:langs, specialties:specialties.length?specialties:["buy","rent"], primaryAreas:[String(f.get("primaryArea")).trim()], secondaryAreas:secondary, bio:String(f.get("bio")||""), email:String(f.get("email")||""), phone:String(f.get("phone")||""), photo:"photo-1500648767791-00dcc994a43e", pos:"42%" };
+  agent.areas=[...agent.primaryAreas,...agent.secondaryAreas]; agents.unshift(agent);
+  const el=document.createElement("article"); el.className="agent";
+  el.innerHTML=`<img class="photo" loading="lazy" src="${portraitUrl(agent.photo,500)}" alt="Agent portrait"><div class="agentbody"><span class="badge">NEW DEMO PROFILE</span><h3>${agent.name}</h3><div class="role">${agent.role}</div><div class="agency">${agent.agency}</div><div class="meta">${agent.languages.join(" · ")}</div><div class="areaLine"><b>Primary:</b> ${agent.primaryAreas.join(", ")}<br><b>Secondary:</b> ${agent.secondaryAreas.join(", ")}</div><button class="profile" data-profile="${agent.name}">View Profile →</button><button class="choose" data-choose="${agent.id}">Choose This Agent</button></div>`;
+  track.prepend(el); e.currentTarget.reset(); document.getElementById("agentFormModal").classList.remove("open"); toast("Demo profile added. It is now included in AI matching on this page.");
+});
+document.addEventListener("click", e => {
+  const choose=e.target.closest("[data-choose]");
+  if(!choose) return;
+  const agent=agents.find(a=>a.id===choose.dataset.choose); if(!agent) return;
+  const message=`You selected ${agent.name}. Primary area: ${agent.primaryAreas.join(", ")}. Secondary areas: ${agent.secondaryAreas.join(", ")}. Languages: ${agent.languages.join(", ")}. This is a demo selection; connecting the customer to the agent requires a live backend.`;
+  document.getElementById("bubble").textContent=message; toast(`Selected ${agent.name}. Demo selection only.`);
+});
+document.getElementById("profileChoose").onclick=()=>{ const a=window.currentProfileAgent; if(a){ document.getElementById("bubble").textContent=`You selected ${a.name}. Primary area: ${a.primaryAreas.join(", ")}. Secondary areas: ${a.secondaryAreas.join(", ")}. Languages: ${a.languages.join(", ")}.`; document.getElementById("profileModal").classList.remove("open"); toast(`Selected ${a.name}. Demo selection only.`); } };
+
+// Language selector: translate core navigation and headings; RTL for Arabic and Urdu.
+const uiTranslations={
+ en:{home:"Home",find:"Find an Agent",dev:"Developers",about:"About Us",contact:"Contact",agents:"Featured Agents",posts:"Latest Posts from Agents",buy:"Buy",rent:"Rent",off:"Off-plan"},
+ ar:{home:"الرئيسية",find:"ابحث عن وكيل",dev:"للمطورين",about:"من نحن",contact:"اتصل بنا",agents:"الوكلاء المميزون",posts:"أحدث منشورات الوكلاء",buy:"شراء",rent:"إيجار",off:"على الخارطة"},
+ hi:{home:"होम",find:"एजेंट खोजें",dev:"डेवलपर्स",about:"हमारे बारे में",contact:"संपर्क",agents:"विशेष एजेंट",posts:"एजेंटों की नवीनतम पोस्ट",buy:"खरीदें",rent:"किराया",off:"ऑफ-प्लान"},
+ ur:{home:"صفحہ اول",find:"ایجنٹ تلاش کریں",dev:"ڈویلپرز",about:"ہمارے بارے میں",contact:"رابطہ",agents:"نمایاں ایجنٹس",posts:"ایجنٹس کی تازہ پوسٹس",buy:"خریدیں",rent:"کرایہ",off:"آف پلان"},
+ ru:{home:"Главная",find:"Найти агента",dev:"Застройщикам",about:"О нас",contact:"Контакты",agents:"Рекомендуемые агенты",posts:"Последние публикации агентов",buy:"Купить",rent:"Арендовать",off:"Новостройки"}
+};
+document.getElementById("languageSelect").addEventListener("change",e=>{
+ const code=e.target.value, t=uiTranslations[code]; document.documentElement.lang=code; document.documentElement.dir=(code==="ar"||code==="ur")?"rtl":"ltr";
+ const nav=document.querySelectorAll("#links a"); ["home","find","dev","about","contact"].forEach((k,i)=>{if(nav[i])nav[i].textContent=t[k];});
+ const ah=document.querySelector("#agents .head h2"); if(ah)ah.textContent="♙ "+t.agents;
+ const ph=document.querySelector("#posts .head h2"); if(ph)ph.textContent="▣ "+t.posts;
+ const intentLabels=document.querySelectorAll("[data-intent]"); intentLabels.forEach(b=>b.textContent=t[b.dataset.intent==="off-plan"?"off":b.dataset.intent]);
+ document.getElementById("bubble").textContent=({en:"Hello! Tell me what property help you need and I will find matching agents.",ar:"مرحباً! أخبرني بما تحتاجه وسأبحث عن الوكلاء المناسبين.",hi:"नमस्ते! बताएं कि आपको किस प्रकार की प्रॉपर्टी सहायता चाहिए।",ur:"خوش آمدید! بتائیں آپ کو کس پراپرٹی مدد کی ضرورت ہے۔",ru:"Здравствуйте! Расскажите, какая помощь с недвижимостью вам нужна."})[code];
+ document.getElementById("query").placeholder=({en:"Area, language, budget or what you need…",ar:"المنطقة أو اللغة أو الميزانية أو احتياجك…",hi:"क्षेत्र, भाषा, बजट या आपकी ज़रूरत…",ur:"علاقہ، زبان، بجٹ یا آپ کی ضرورت…",ru:"Район, язык, бюджет или ваш запрос…"})[code];
+});
+
+</script>
+</body>
+</html>
