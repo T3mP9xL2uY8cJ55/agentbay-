@@ -1,0 +1,22 @@
+AGENTBAY LIVE DATABASE MATCHING UPDATE
+
+Files in this package:
+- index.html  -> replace the repository's root index.html
+- netlify/functions/agentbay-ai.js -> replace the existing function at that exact path
+
+Netlify environment variables required:
+1. SUPABASE_URL = https://qwlvzjogefdcfezwufzl.supabase.co
+2. SUPABASE_SERVICE_ROLE_KEY = the Supabase service_role/secret key (server-side only; never put it in index.html or GitHub)
+3. GEMINI_API_KEY = keep the existing key already configured in Netlify
+4. GEMINI_MODEL = gemini-3.8-flash (optional; only if this model is available to the API key)
+
+IMPORTANT:
+- Keep SUPABASE_SERVICE_ROLE_KEY secret. Do not send it in chat or commit it to GitHub.
+- The function reads real rows from public.agents. It only returns agents whose service type matches the selected Buy/Rent/Off-plan intent and whose requested languages all match.
+- Primary-area matches are returned first; secondary-area matches are separate.
+- Budget is extracted and displayed, but it is NOT used as an eligibility filter because the current agent table has no verified budget-range fields.
+- If agent service_types are empty, those rows will not be treated as a match unless the legacy specialization field explicitly names the requested service.
+- Existing home-page profile cards/posts remain illustrative demo content. The AI search results now come from Supabase and do not silently fall back to local demo profiles.
+
+GitHub repository: T3mP9xL2uY8cJ55/agentbay-
+Branch: main

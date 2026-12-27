@@ -287,7 +287,7 @@ button{cursor:pointer;font:inherit}
       <label class="wide">Professional biography<textarea name="bio" rows="2" placeholder="Describe your experience and expertise"></textarea></label>
       <label>Email<input name="email" type="email" placeholder="name@example.com"></label>
       <label>Phone / WhatsApp<input name="phone" type="tel" placeholder="+971..."></label>
-      <div class="wide"><button type="submit">Save Demo Profile</button><button type="button" class="btn" id="closeAgentForm" style="margin-left:6px;color:#173c68">Cancel</button><div class="langhint">Gemini interprets the search request. Matching currently uses the sample profiles bundled with this prototype; connect a live agent database before launch.</div></div>
+      <div class="wide"><button type="submit">Save Demo Profile</button><button type="button" class="btn" id="closeAgentForm" style="margin-left:6px;color:#173c68">Cancel</button><div class="langhint">Gemini interprets the search request. Matching filters by Buy / Rent / Off-plan and requested languages, then lists all primary-area matches before secondary-area options. Current profiles are samples; a live verified agent database is required for production.</div></div>
     </form>
   </div>
 </div>
@@ -335,61 +335,38 @@ const portraitUrl = (id,w=500) => `https://images.unsplash.com/${id}?auto=format
 
 // ========== TOOLS ==========
 function searchAgentsTool({ intent, location, languages, budget }) {
-  // Returns { primary: [...], secondary: [...] }
-  const loc = location ? location.toLowerCase() : null;
+  // Strict matching: property intent and requested language are eligibility rules.
+  // Area is ranked in two separate groups; primary always precedes secondary.
+  const loc = location ? String(location).trim().toLowerCase() : "";
+  const requestedLanguages = Array.isArray(languages) ? languages.map(x => String(x).trim().toLowerCase()).filter(Boolean) : [];
 
-  function scoreAgent(a, isPrimary) {
-    let score = 0;
+  function areaMatches(list) {
+    return !loc || list.some(area => area.toLowerCase() === loc || area.toLowerCase().includes(loc) || loc.includes(area.toLowerCase()));
+  }
+  function scoreAgent(agent, matchType) {
+    const matchedLanguages = requestedLanguages.filter(lang => agent.languages.some(x => x.toLowerCase() === lang));
     const reasons = [];
-
-    if (loc) {
-      if (isPrimary) {
-        score += 6;
-        reasons.push(`Primary area: ${location}`);
-      } else {
-        score += 2;
-        reasons.push(`Also covers: ${location}`);
-      }
-    }
-
-    if (languages && languages.length) {
-      const matchedLangs = languages.filter(l => a.languages.map(x => x.toLowerCase()).includes(l.toLowerCase()));
-      if (matchedLangs.length) {
-        score += matchedLangs.length * 3;
-        reasons.push(`Speaks ${matchedLangs.join(" + ")}`);
-      }
-    }
-
-    if (intent && a.specialties.includes(intent)) {
-      score += 2;
-      reasons.push(`Specializes in ${intent}`);
-    }
-
-    return { ...a, score, reasons, matchType: isPrimary ? "primary" : "secondary" };
+    if (matchType === "primary") reasons.push(`Primary area: ${location}`);
+    if (matchType === "secondary") reasons.push(`Also covers: ${location}`);
+    if (matchedLanguages.length) reasons.push(`Speaks ${matchedLanguages.map(x => x[0].toUpperCase()+x.slice(1)).join(", ")}`);
+    if (intent) reasons.push(`Works with ${intent === "off-plan" ? "off-plan" : intent === "buy" ? "buyers" : "renters"}`);
+    return { ...agent, score: (matchType === "primary" ? 100 : 0) + matchedLanguages.length * 10, reasons, matchType };
   }
 
+  const eligible = agents.filter(agent => {
+    const matchesIntent = !intent || agent.specialties.includes(intent);
+    const matchesLanguages = !requestedLanguages.length || requestedLanguages.every(lang => agent.languages.some(x => x.toLowerCase() === lang));
+    return matchesIntent && matchesLanguages;
+  });
   const primary = [];
   const secondary = [];
-
-  agents.forEach(agent => {
-    const matchesIntent = !intent || agent.specialties.includes(intent);
-    const matchesLanguage = !languages || languages.length === 0 || languages.some(l => agent.languages.map(x => x.toLowerCase()).includes(l.toLowerCase()));
-    if (!matchesIntent || !matchesLanguage) return;
-
-    if (loc) {
-      const inPrimary = agent.primaryAreas.some(ar => ar.toLowerCase().includes(loc) || loc.includes(ar.toLowerCase()));
-      const inSecondary = agent.secondaryAreas.some(ar => ar.toLowerCase().includes(loc) || loc.includes(ar.toLowerCase()));
-      if (inPrimary) primary.push(scoreAgent(agent, true));
-      else if (inSecondary) secondary.push(scoreAgent(agent, false));
-    } else {
-      primary.push(scoreAgent(agent, true));
-    }
+  eligible.forEach(agent => {
+    if (!loc || areaMatches(agent.primaryAreas)) primary.push(scoreAgent(agent, "primary"));
+    else if (areaMatches(agent.secondaryAreas)) secondary.push(scoreAgent(agent, "secondary"));
   });
-
-  primary.sort((a,b) => b.score - a.score);
-  secondary.sort((a,b) => b.score - a.score);
-
-  return { primary: primary.slice(0, 6), secondary: secondary.slice(0, 6) };
+  primary.sort((a,b) => b.score-a.score || a.name.localeCompare(b.name));
+  secondary.sort((a,b) => b.score-a.score || a.name.localeCompare(b.name));
+  return { primary, secondary };
 }
 
 function draftContactMessage(agent, userNeed) {
@@ -466,6 +443,7 @@ function formatFilters(filters) {
   if (filters.location) parts.push(`Location: <b>${filters.location}</b>`);
   if (filters.languages) parts.push(`Languages: <b>${filters.languages.join(", ")}</b>`);
   if (filters.budget) parts.push(`Budget: <b>AED ${filters.budget.toLocaleString()}</b>`);
+  if (filters.intent) parts.push(`Property need: <b>${filters.intent === "buy" ? "Purchase" : filters.intent === "rent" ? "Rental" : "Off-plan"}</b>`);
   return parts.join(" · ") || "No specific filters detected";
 }
 
@@ -479,121 +457,74 @@ async function runAgent(userQuery, intent) {
   const out = document.getElementById("response");
   const badge = document.getElementById("aiBadge");
   const sendBtn = document.getElementById("send");
-
   out.innerHTML = "";
   sendBtn.disabled = true;
-  badge.textContent = "GEMINI THINKING";
-
+  badge.textContent = "SEARCHING AGENTBAY DATABASE";
   showStep(`<strong>1. Request received</strong><br>You selected <b>${escapeAgentBayText(intent)}</b>.`);
-
+  showStep(`<strong>2. Understanding your requirements</strong><br>Checking property service, area and languages, then searching AgentBay's database…`, "tool");
   try {
-    showStep(`<strong>2. Asking Google Gemini to understand your requirements</strong><br>Extracting location, language, budget and property intent…`, "tool");
-
-    const aiResponse = await fetch("/.netlify/functions/agentbay-ai", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+    const response = await fetch("/.netlify/functions/agentbay-ai", {
+      method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query: userQuery, selectedIntent: intent })
     });
-
-    const result = await aiResponse.json().catch(() => ({}));
-    if (!aiResponse.ok) {
-      throw new Error(result.error || `AI service returned HTTP ${aiResponse.status}`);
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || `Search service returned HTTP ${response.status}`);
+    if (!result.filters || !Array.isArray(result.primaryMatches) || !Array.isArray(result.secondaryMatches)) {
+      throw new Error("The database search returned an incomplete response. Please contact AgentBay support.");
     }
-    if (!result.filters) {
-      throw new Error("The AI service returned an unexpected response.");
+    const filters = result.filters;
+    const parts = [];
+    if (filters.intent) parts.push(`Service: <b>${escapeAgentBayText(filters.intent)}</b>`);
+    if (filters.location) parts.push(`Area: <b>${escapeAgentBayText(filters.location)}</b>`);
+    if (Array.isArray(filters.languages) && filters.languages.length) parts.push(`Languages: <b>${filters.languages.map(escapeAgentBayText).join(", ")}</b>`);
+    if (filters.budget) parts.push(`Budget: <b>AED ${Number(filters.budget).toLocaleString()}</b>`);
+    showStep(`<strong>3. Search criteria</strong><br>${parts.join(" · ") || "No specific filters detected"}`);
+    showStep(`<strong>4. Database search complete</strong><br>${escapeAgentBayText(result.assistant_message || `Checked ${result.databaseCount || 0} database records.`)}<br>Source: ${escapeAgentBayText(result.provider || "AgentBay database")}.`, "result");
+    if (result.budgetNote) showStep(`<strong>Budget note</strong><br>${escapeAgentBayText(result.budgetNote)}`, "result");
+
+    function renderDatabaseCard(agent, index, matchType) {
+      const card = document.createElement("div");
+      card.className = "agent-match";
+      const status = agent.isDemo || !agent.isVerified ? `<span class="badge">DEMO / NOT VERIFIED</span>` : `<span class="badge">VERIFIED PROFILE</span>`;
+      const languages = Array.isArray(agent.languages) ? agent.languages : [];
+      const secondary = Array.isArray(agent.secondaryAreas) ? agent.secondaryAreas : [];
+      card.innerHTML = `
+        ${status}
+        <strong style="display:block;font-size:14px;margin-top:6px">${index}. ${escapeAgentBayText(agent.name)}</strong>
+        <div style="margin-top:2px;color:#3a4f6a">${escapeAgentBayText(agent.role || "Real Estate Agent")} · ${escapeAgentBayText(agent.agency || "Agency not provided")}</div>
+        <div style="margin-top:5px;font-size:12px">
+          Languages: ${languages.length ? languages.map(escapeAgentBayText).join(", ") : "Not provided"}<br>
+          Primary area: <b>${escapeAgentBayText(agent.primaryArea || "Not provided")}</b><br>
+          Also covers: ${secondary.length ? secondary.map(escapeAgentBayText).join(", ") : "Not provided"}<br>
+          Service: ${Array.isArray(agent.serviceTypes) && agent.serviceTypes.length ? agent.serviceTypes.map(escapeAgentBayText).join(", ") : escapeAgentBayText(agent.specialization || "Not specified")}
+        </div>`;
+      out.appendChild(card);
     }
-
-    const filters = {
-      intent: ["buy", "rent", "off-plan"].includes(result.filters.intent) ? result.filters.intent : intent,
-      location: typeof result.filters.location === "string" ? result.filters.location : "",
-      languages: Array.isArray(result.filters.languages) ? result.filters.languages : [],
-      budget: Number.isFinite(Number(result.filters.budget)) ? Number(result.filters.budget) : null
-    };
-
-    const understood = document.createElement("div");
-    understood.className = "step";
-    const understoodTitle = document.createElement("strong");
-    understoodTitle.textContent = "Gemini understood your request";
-    const understoodText = document.createElement("div");
-    understoodText.style.marginTop = "5px";
-    understoodText.textContent = result.assistant_message || "I have identified your search requirements.";
-    understood.append(understoodTitle, understoodText);
-    out.appendChild(understood);
-
-    showStep(`<strong>3. Search criteria</strong><br>${formatFilters(filters)}`);
-
-    showStep(`<strong>4. Searching AgentBay profiles</strong><br>Matching the criteria against the profiles currently available to this prototype…`, "tool");
-    const { primary, secondary } = searchAgentsTool(filters);
-
-    if (primary.length === 0 && secondary.length === 0) {
-      showStep(`<strong>5. No matching demo profiles found</strong><br>Try a broader location or remove a language requirement. These results currently use the sample profiles included in this prototype, not a live verified-agent database.`, "result");
+    const primary = result.primaryMatches;
+    const secondary = result.secondaryMatches;
+    if (!primary.length && !secondary.length) {
+      showStep(`<strong>5. No matching agents found</strong><br>No database profile met all the selected service, language and area requirements. AgentBay has not substituted unrelated or sample profiles.`, "result");
     } else {
-      function renderCard(agent, i) {
-        const reasons = agent.reasons && agent.reasons.length
-          ? `<div style="margin-top:6px;padding:5px 8px;background:#eef4ff;border-radius:5px;font-size:11px;color:#1255a3">✓ ${agent.reasons.map(escapeAgentBayText).join(" · ")}</div>`
-          : "";
-        const card = document.createElement("div");
-        card.className = "agent-match";
-        card.innerHTML = `
-          <strong style="font-size:14px">${i}. ${escapeAgentBayText(agent.name)}</strong>
-          <div style="margin-top:2px;color:#3a4f6a">${escapeAgentBayText(agent.role)} · ${escapeAgentBayText(agent.agency)}</div>
-          <div style="margin-top:4px;font-size:12px">
-            Languages: ${agent.languages.map(escapeAgentBayText).join(", ")}<br>
-            Primary: ${agent.primaryAreas.map(escapeAgentBayText).join(", ")} · Also: ${agent.secondaryAreas.map(escapeAgentBayText).join(", ")}
-          </div>
-          ${reasons}
-          <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
-            <button data-contact="${escapeAgentBayText(agent.id)}">Draft contact message</button>
-            <button data-profile="${escapeAgentBayText(agent.name)}" style="background:#1255a3">View profile</button>
-            <button data-choose="${escapeAgentBayText(agent.id)}" style="background:#a87500">Choose agent</button>
-          </div>
-        `;
-        out.appendChild(card);
-      }
-
       if (primary.length) {
-        showStep(`<strong>5. Primary-area matches</strong><br>Found <b>${primary.length}</b> matching sample profile${primary.length > 1 ? "s" : ""}.`, "result");
-        primary.forEach((agent, i) => renderCard(agent, i + 1));
+        showStep(`<strong>5. Primary-area matches (${primary.length})</strong><br>These agents list ${escapeAgentBayText(filters.location || "the requested area")} as their primary area.`, "result");
+        primary.forEach((agent, i) => renderDatabaseCard(agent, i + 1, "primary"));
       }
       if (secondary.length) {
-        const moreBtn = document.createElement("button");
-        moreBtn.textContent = `Show more options (${secondary.length} agents who also cover this area)`;
-        moreBtn.style.cssText = "margin:10px 0;padding:10px 14px;width:100%;background:#f0f6ff;border:1px dashed #1255a3;color:#1255a3;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer";
-        moreBtn.onclick = () => {
-          moreBtn.remove();
-          showStep(`<strong>Additional area matches</strong><br>These sample agents also cover the requested area.`, "result");
-          secondary.forEach((agent, i) => renderCard(agent, primary.length + i + 1));
+        const more = document.createElement("button");
+        more.textContent = `More Options — ${secondary.length} secondary-area matches`;
+        more.style.cssText = "margin:10px 0;padding:10px 14px;width:100%;background:#f0f6ff;border:1px dashed #1255a3;color:#1255a3;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer";
+        more.onclick = () => {
+          more.remove();
+          showStep(`<strong>More Options — secondary-area matches (${secondary.length})</strong><br>These agents list the requested area as secondary coverage.`, "result");
+          secondary.forEach((agent, i) => renderDatabaseCard(agent, primary.length + i + 1, "secondary"));
         };
-        out.appendChild(moreBtn);
+        out.appendChild(more);
       }
     }
-
-    showStep(`<strong>Next step</strong><br>Choose a profile to view it or prepare a contact message. No message is sent automatically.`);
-    badge.textContent = "GEMINI AI CONNECTED";
+    badge.textContent = "AGENTBAY DATABASE CONNECTED";
   } catch (error) {
-    // Keep the search usable when Gemini is unavailable. These are local sample
-    // profiles only; never present them as live or verified agent matches.
-    const filters = extractFilters(userQuery, intent);
-    const { primary, secondary } = searchAgentsTool(filters);
-    showStep(`<strong>Gemini is temporarily unavailable</strong><br>${escapeAgentBayText(error.message)}<br><br>Showing local demo matches instead. These are sample profiles, not live or independently verified agents.`, "result");
-    showStep(`<strong>Local demo search criteria</strong><br>${formatFilters(filters)}`);
-    const matches = [...primary, ...secondary];
-    if (!matches.length) {
-      showStep(`<strong>No matching demo profiles found</strong><br>Try a broader location or remove a language requirement.`, "result");
-    } else {
-      showStep(`<strong>Local demo matches (${matches.length})</strong><br>These results come from sample profiles stored in this page.`, "result");
-      matches.forEach((agent, i) => {
-        const card = document.createElement("div");
-        card.className = "agent-match";
-        card.innerHTML = `
-          <span class="badge">DEMO PROFILE · NOT VERIFIED</span>
-          <strong style="display:block;font-size:14px;margin-top:6px">${i + 1}. ${escapeAgentBayText(agent.name)}</strong>
-          <div style="margin-top:2px;color:#3a4f6a">${escapeAgentBayText(agent.role)} · ${escapeAgentBayText(agent.agency)}</div>
-          <div style="margin-top:4px;font-size:12px">Languages: ${agent.languages.map(escapeAgentBayText).join(", ")}<br>Primary: ${agent.primaryAreas.map(escapeAgentBayText).join(", ")} · Also: ${agent.secondaryAreas.map(escapeAgentBayText).join(", ")}</div>`;
-        out.appendChild(card);
-      });
-    }
-    badge.textContent = "LOCAL DEMO SEARCH";
+    showStep(`<strong>Database search could not be completed</strong><br>${escapeAgentBayText(error.message)}<br><br>No local demo profiles have been substituted.`, "result");
+    badge.textContent = "DATABASE CONNECTION ISSUE";
   } finally {
     sendBtn.disabled = false;
     document.getElementById("query").value = "";
