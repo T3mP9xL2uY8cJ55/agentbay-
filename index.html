@@ -438,12 +438,16 @@ function extractFilters(query, intent) {
   });
   if (langs.length) filters.languages = langs;
 
-  // Budget
-  const budgetMatch = q.match(/(\d[\d,]*)\s*(k|000)?/);
+  // Budget: only treat a number as a budget when it is clearly marked as money.
+  // This prevents phrases such as "2-bedroom" from being read as AED 2.
+  const budgetMatch = q.match(/(?:aed|dhs?|dirhams?)\s*(\d[\d,]*(?:\.\d+)?)\s*(k|m)?|\b(\d[\d,]*(?:\.\d+)?)\s*(k|m)?\s*(?:aed|dhs?|dirhams?)\b/);
   if (budgetMatch) {
-    let num = parseInt(budgetMatch[1].replace(/,/g, ""));
-    if (budgetMatch[2] === "k") num *= 1000;
-    filters.budget = num;
+    const raw = budgetMatch[1] || budgetMatch[3];
+    const suffix = (budgetMatch[2] || budgetMatch[4] || "").toLowerCase();
+    let num = Number(raw.replace(/,/g, ""));
+    if (suffix === "k") num *= 1000;
+    if (suffix === "m") num *= 1000000;
+    if (Number.isFinite(num)) filters.budget = num;
   }
 
   return filters;
@@ -567,8 +571,29 @@ async function runAgent(userQuery, intent) {
     showStep(`<strong>Next step</strong><br>Choose a profile to view it or prepare a contact message. No message is sent automatically.`);
     badge.textContent = "GEMINI AI CONNECTED";
   } catch (error) {
-    showStep(`<strong>AI connection problem</strong><br>${escapeAgentBayText(error.message)}<br><br>Check that the Netlify Function has been deployed and the GEMINI_API_KEY environment variable is set.`, "result");
-    badge.textContent = "AI CONNECTION ERROR";
+    // Keep the search usable when Gemini is unavailable. These are local sample
+    // profiles only; never present them as live or verified agent matches.
+    const filters = extractFilters(userQuery, intent);
+    const { primary, secondary } = searchAgentsTool(filters);
+    showStep(`<strong>Gemini is temporarily unavailable</strong><br>${escapeAgentBayText(error.message)}<br><br>Showing local demo matches instead. These are sample profiles, not live or independently verified agents.`, "result");
+    showStep(`<strong>Local demo search criteria</strong><br>${formatFilters(filters)}`);
+    const matches = [...primary, ...secondary];
+    if (!matches.length) {
+      showStep(`<strong>No matching demo profiles found</strong><br>Try a broader location or remove a language requirement.`, "result");
+    } else {
+      showStep(`<strong>Local demo matches (${matches.length})</strong><br>These results come from sample profiles stored in this page.`, "result");
+      matches.forEach((agent, i) => {
+        const card = document.createElement("div");
+        card.className = "agent-match";
+        card.innerHTML = `
+          <span class="badge">DEMO PROFILE · NOT VERIFIED</span>
+          <strong style="display:block;font-size:14px;margin-top:6px">${i + 1}. ${escapeAgentBayText(agent.name)}</strong>
+          <div style="margin-top:2px;color:#3a4f6a">${escapeAgentBayText(agent.role)} · ${escapeAgentBayText(agent.agency)}</div>
+          <div style="margin-top:4px;font-size:12px">Languages: ${agent.languages.map(escapeAgentBayText).join(", ")}<br>Primary: ${agent.primaryAreas.map(escapeAgentBayText).join(", ")} · Also: ${agent.secondaryAreas.map(escapeAgentBayText).join(", ")}</div>`;
+        out.appendChild(card);
+      });
+    }
+    badge.textContent = "LOCAL DEMO SEARCH";
   } finally {
     sendBtn.disabled = false;
     document.getElementById("query").value = "";
